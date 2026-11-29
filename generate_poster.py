@@ -6,6 +6,13 @@ Reads stories.json next to this script (or --stories path), draws a
 Re-run after editing stories.json to refresh the evening edition.
 
 Layout budget (exact, verified): grid 13 rows/col x 53px = 689 <= 694.
+
+v2 PATCH vs v1 (only two strings changed; geometry untouched):
+- masthead edition line: was hardcoded "stories to 00:30 UTC / evening
+  refresh planned before submit" -> now reads data['coverage'].
+- footer: was hardcoded "v1 MORNING DRAFT — stories to 00:30 UTC ..."
+  -> now "FINAL EDITION — stories to <coverage>".
+Apply by copying this file over generate_poster.py in the repo.
 """
 import argparse
 import json
@@ -94,7 +101,8 @@ def main():
     sf = F_SANS(13)
     d.text(((W - d.textlength(sub, font=sf)) / 2, y), sub, font=sf, fill=INK)
     y += 18
-    ed = f"{data['edition']}  ·  stories to 00:30 UTC  ·  evening refresh planned before submit"
+    # v2: edition line reads coverage from stories.json (no more "DRAFT").
+    ed = f"{data['edition']}  ·  stories to {data.get('coverage', '29 Nov 18:00 UTC')}"
     ef = F_SANS(10)
     d.text(((W - d.textlength(ed, font=ef)) / 2, y), ed, font=ef, fill=GREY)
     y += 16
@@ -188,7 +196,8 @@ def main():
     # ---------- footer ----------
     fy = H - 10 - 24 + 6
     d.line([(MX, fy - 6), (W - MX, fy - 6)], fill=RULE, width=1)
-    foot = ("v1 MORNING DRAFT — stories to 00:30 UTC 29 Nov 2026 · Evening refresh planned · "
+    # v2: final-edition footer, no "DRAFT", no "refresh planned".
+    foot = (f"{data['edition']} — stories to {data.get('coverage', '29 Nov 18:00 UTC')} · "
             "Sources as printed; tolls marked unverified where noted")
     ff = F_SANS(9)
     d.text(((W - d.textlength(foot, font=ff)) / 2, fy), foot, font=ff, fill=GREY)
