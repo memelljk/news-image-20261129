@@ -241,6 +241,13 @@ class Canvas:
             cx += 6 * scale
         return cx
 
+    def text_bold(self, x, y, s, scale, color):
+        """Scale-1 text drawn twice, 1 px apart vertically: thicker
+        strokes, easier to read at small sizes. Only for scale 1."""
+        assert scale == 1, "text_bold is for scale 1 only"
+        self.text(x, y, s, scale, color)
+        self.text(x, y + 1, s, scale, color)
+
     def text_center(self, cx, y, s, scale, color):
         self.text(cx - text_width(s, scale) // 2, y, s, scale, color)
 
@@ -711,7 +718,7 @@ def build_poster():
                   "22 IN INDEX · 38.7M VOTERS", 2, (255, 255, 255))
 
     # ---- heroes --------------------------------------------------------
-    c.text(MX, 152, "TOP STORIES", 1, RED)
+    c.text_bold(MX, 152, "TOP STORIES", 1, RED)
     c.text_right(W - MX, 152, "ALL STORIES DATED 29 NOV 2026", 1, GRAY)
     hero_y, hero_h, hero_w = 166, 222, 325
     hero_xs = [MX, 349, 682]
@@ -733,7 +740,7 @@ def build_poster():
         assert y <= hero_y + hero_h - 18, "hero dek overflow: %s" % hero["headline"]
 
     # ---- panels --------------------------------------------------------
-    c.text(MX, 396, "MORE OF THE DAY", 1, RED)
+    c.text_bold(MX, 396, "MORE OF THE DAY", 1, RED)
     c.text_right(W - MX, 396, "EACH WITH ITS OWN PICTURE", 1, GRAY)
     panel_w, panel_h = 192, 110
     panel_xs = [MX, 216, 416, 616, 816]
@@ -746,9 +753,9 @@ def build_poster():
         scene(c, px + 1, py + 1, panel_w - 2, 38)
         y = py + 42
         for line in wrap_text(headline, panel_w - 12, 1):
-            c.text(px + 6, y, line, 1, INK)
+            c.text_bold(px + 6, y, line, 1, INK)
             y += 9
-        y = c.para(px + 6, y + 1, dek, panel_w - 12, 1, GRAY, leading=1)
+        y = c.para(px + 6, y + 1, dek, panel_w - 12, 1, INK, leading=1)
         c.text(px + 6, py + panel_h - 11, source, 1, RED)
         assert y <= py + panel_h - 12, "panel overflow: %s" % headline
 
@@ -767,7 +774,7 @@ def build_poster():
     c.hline(MX, W - MX - 1, 782, LIGHT, 1)
 
     # ---- world map -----------------------------------------------------
-    c.text(MX, 786, "WHERE IT HAPPENED — 10 PLACES", 1, RED)
+    c.text_bold(MX, 786, "WHERE IT HAPPENED — 10 PLACES", 1, RED)
     c.text_right(W - MX, 786, "SCHEMATIC MAP", 1, GRAY)
     map_x, map_y, map_w, map_h = MX, 800, 684, 120
 
@@ -803,7 +810,7 @@ def build_poster():
 
     # ---- timeline ------------------------------------------------------
     tl_y = 940
-    c.text(MX, tl_y - 13, "TIMELINE", 1, RED)
+    c.text_bold(MX, tl_y - 13, "TIMELINE", 1, RED)
     c.hline(32, W - 32 - 1, tl_y, INK, 2)
     tick_xs = [200, 340, 480, 620, 760, 900]
     for (when, what), tx in zip(TIMELINE, tick_xs):
@@ -816,7 +823,7 @@ def build_poster():
 
     # ---- date check ----------------------------------------------------
     c.fill_rect(MX, 966, W - 2 * MX, 1, INK)
-    c.text(MX, 970,
+    c.text_bold(MX, 970,
            "DATE CHECK — LEFT OUT BECAUSE IT HAPPENED ON ANOTHER DAY  ·  "
            "CONFIRMED = official  ·  REPORTED = named source  ·  "
            "CLAIM = one side's claim", 1, RED)
